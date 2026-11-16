@@ -2,3 +2,6 @@
 lab04_tank/CoppeliaSim_Edu_V4_4_0_rev0_Ubuntu20_04/
 
 lab04_tank/CoppeliaSim_Edu_V4_4_0_rev0_Ubuntu20_04.tar.xz
+
+.DS_store
+*/__pycache__
