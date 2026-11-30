@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 from math import exp, log, isnan
 import utils
+from copy import deepcopy
 
 
 class MultilayerPerceptron:
@@ -10,19 +11,19 @@ class MultilayerPerceptron:
         return np.matrix([max(0, x) for x in inputs])
     
     def __softmax (inputs:np.ndarray):
-        denominator = sum(np.array(list(map(exp, inputs))))
-        return np.array([exp(x) / denominator for x in inputs])
+        item_list = [item[0] for item in inputs.tolist()]
+        denominator = sum(np.array(list(item for item in map(exp, item_list))))
+        return np.array([exp(item) / denominator for item in item_list])
     
     # Derivatives of activation functions
     def __relu_derivative(inputs:np.ndarray):
         return np.asmatrix(inputs > 0)
     
     def __softmax_derivative(softmax_outputs:np.ndarray):
-        subtractor = [[softmax_outputs[i] if i==j else 0 for i in range(len(softmax_outputs))] for j in range(len(softmax_outputs))]
+        subtractor = np.diag(softmax_outputs)
         predictions = np.matrix(softmax_outputs)
         derivative_matrix = -predictions.T @ predictions - subtractor
         return derivative_matrix
-    
     
     # Error functions
     def __MSE(self, outputs:np.ndarray, reference:np.ndarray):
@@ -58,6 +59,10 @@ class MultilayerPerceptron:
         self.output_layer_activation_function_derivative = MultilayerPerceptron.__softmax_derivative
         self.error_function = MultilayerPerceptron.__MSE
         
+        self.best_accuracy = 0.0
+        self.best_weights = list()
+        self.best_biases = list()
+        
         # Creating a new model
         previous_layer_neurons = inputs_number
         if not weights:
@@ -75,7 +80,10 @@ class MultilayerPerceptron:
             self.biases = biases
     
     def feed_forward(self, inputs:np.ndarray):
+        self.neuron_values = []
+        self.layers_outputs = []
         layer_input = inputs
+        
         self.neuron_values.append(inputs)
         self.layers_outputs.append(inputs)
         
@@ -90,20 +98,19 @@ class MultilayerPerceptron:
     
     
     def backpropagate(self, prediction:np.ndarray, reference:np.ndarray):
-        cost_value = ((prediction - reference)**2).sum()
-        cost_derivative = 2 * (prediction - reference)
+        # cost_value = ((prediction - reference)**2).sum()
+        # cost_derivative = 2 * (prediction - reference)
         
         bias_changes = []
         weight_changes = []
         
-        mse = self.__MSE(prediction, reference)
+        # mse = self.__MSE(prediction, reference)
         mse_derivative = self.__MSE_derivative(prediction, reference)
         
         output_layer_derivative = self.output_layer_activation_function_derivative(prediction)
         neuron_changes = output_layer_derivative @ mse_derivative.T
         
         for i in reversed(range(len(self.weights))):
-            # print(f"i: {i}")
             weights = self.weights[i]
             layer_output = np.asmatrix(self.layers_outputs[i])
             neurons_activation_derivative = self.activation_function_derivative(self.neuron_values[i])
@@ -117,8 +124,8 @@ class MultilayerPerceptron:
     
     def update_network(self, weight_changes:np.matrix, bias_changes:np.matrix):
         for i in range(len(self.weights)):
-            self.weights[i] += weight_changes[i]
-            self.biases[i] += bias_changes[i]
+            self.weights[i] = self.weights[i] - weight_changes[i] * self.learning_factor
+            self.biases[i] = self.biases[i] - bias_changes[i] * self.learning_factor
     
     
     def train(self, df:pd.DataFrame, epochs=100, error_change=0.001, testing_data=None):
@@ -140,7 +147,7 @@ class MultilayerPerceptron:
                     weight_changes_sum[layer] = weight_changes_sum[layer] + weight_changes[layer]
                     bias_changes_sum[layer] = bias_changes_sum[layer] + bias_changes[layer]
                 sample_counter += 1
-                if not i % 32 or i == len(df) - 1:
+                if not (i+1) % 32 or i == len(df) - 1:
                     for layer in range(len(self.weights)):
                         self.weights[layer] = self.weights[layer] + (weight_changes_sum[layer] / sample_counter) * self.learning_factor
                         self.biases[layer] = self.biases[layer] + (bias_changes_sum[layer] / sample_counter) * self.learning_factor
@@ -150,12 +157,16 @@ class MultilayerPerceptron:
                 
                 # # Without batching
                 # for i in range(len(self.weights)):
-                #     # These two cannot utilize the short notation -= due to type incompatibility
-                #     self.weights[i] = self.weights[i] + weight_changes[i] * self.learning_factor
-                #     self.biases[i] = self.biases[i] + bias_changes[i] * self.learning_factor
+                    # These two cannot utilize the short notation -= due to type incompatibility
+                    # self.weights[i] = self.weights[i] + weight_changes[i] * self.learning_factor
+                    # self.biases[i] = self.biases[i] + bias_changes[i] * self.learning_factor
+                    ### self.update_network(weight_changes, bias_changes)
             epoch_summary = f"Epoch: {epoch+1} | Mean error: {error / len(df):.6f}"
             if testing_data is not None:
-                accuracy = network.test(testing_data)
+                accuracy = self.test(testing_data)
+                if accuracy > self.best_accuracy:
+                    self.best_weights = deepcopy(self.weights)
+                    self.best_biases = deepcopy(self.biases)
                 epoch_summary += f" | Model accuracy: {accuracy:.4f}"
             print(epoch_summary)
             if isnan(error):
@@ -185,12 +196,16 @@ class MultilayerPerceptron:
 
 
 if __name__ == "__main__":
-    # np.random.seed(6)
-    
+    np.random.seed(5)
     training_set, testing_set = utils.load_iris_dataset("iris.data", 0.8)
     network = MultilayerPerceptron(inputs_number=4,
                                     outputs_number=3,
                                     hidden_layers_sizes=(5, 6),
-                                    learning_factor=0.001)
+                                    learning_factor=0.01)
     network.train(training_set, epochs=100, testing_data=testing_set)
     
+    print()
+    for _ in range(10):
+        sample = (training_set+testing_set).sample(frac=.1)
+        acc = network.test(sample)
+        print(f"Tested accuracy {acc}")

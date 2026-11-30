@@ -84,7 +84,8 @@ if __name__ == "__main__":
 
 
 
-"""# Background coloring
+"""
+# Background coloring
 
 bars_linspace = np.linspace(-PLAIN_MAX_COORD, PLAIN_MAX_COORD, 1000)
 points = [(x, y) for x in bars_linspace for y in bars_linspace]
@@ -107,3 +108,4 @@ contours = plt.contour(bars_x, bars_y, bars_z, 20, colors="black", alpha=0.4)
 plt.clabel(contours, inline=True, fontsize=8, fmt="%.0f")
 plt.show()
 """
+
