@@ -9,8 +9,8 @@ Useful TF functions:
 * We can add 3 Dense() layers. The last one should give an output of one of the 10 classes (digits)
 * m.compile(optimizer, loss, metric)Optimizer - could be ADAM or ADAMAX for example, but ADAM is slightly more advised. 
 Loss - could be a mean square error, but since it is a classification problem it’s not a very good choice. 
-Better one will be „Categorical cross entropy” or Sparse categorical cross entropy, basically any function
-with cross entropy will be okay.Metric - we use accuracy metric AC = correct predictions / total predictions * 100%
+Better one will be „Categorical cross entropy” or Sparse categorical cross entropy, basically any function with cross entropy will be okay.
+Metric - we use accuracy metric AC = correct predictions / total predictions * 100%
 * m.fit()
 * Dropout layer might be useful. Its function is to break connections. 
 For random 10% of outputs will be omitted in the forward pass.
