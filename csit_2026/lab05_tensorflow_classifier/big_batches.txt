@@ -1,0 +1,18 @@
+64 relu -> 64 relu -> 10 softmax | batch = 1000 | adam/mean_squared_error | accuracy = 0.9602 | loss = 0.0063
+64 relu -> 64 relu -> 10 softmax | batch = 2500 | adam/mean_squared_error | accuracy = 0.9664 | loss = 0.0052
+64 relu -> 64 relu -> 10 softmax | batch = 1000 | adamax/mean_squared_error | accuracy = 0.9699 | loss = 0.0048
+64 relu -> 64 relu -> 10 softmax | batch = 2500 | adamax/mean_squared_error | accuracy = 0.9710 | loss = 0.0046
+64 relu -> 64 relu -> 10 softmax | batch = 1000 | sgd/mean_squared_error | accuracy = 0.9709 | loss = 0.0046
+64 relu -> 64 relu -> 10 softmax | batch = 2500 | sgd/mean_squared_error | accuracy = 0.9710 | loss = 0.0046
+128 relu -> 64 relu -> 10 softmax | batch = 1000 | adam/mean_squared_error | accuracy = 0.9698 | loss = 0.0048
+128 relu -> 64 relu -> 10 softmax | batch = 2500 | adam/mean_squared_error | accuracy = 0.9751 | loss = 0.0038
+128 relu -> 64 relu -> 10 softmax | batch = 1000 | adamax/mean_squared_error | accuracy = 0.9777 | loss = 0.0035
+128 relu -> 64 relu -> 10 softmax | batch = 2500 | adamax/mean_squared_error | accuracy = 0.9784 | loss = 0.0033
+128 relu -> 64 relu -> 10 softmax | batch = 1000 | sgd/mean_squared_error | accuracy = 0.9783 | loss = 0.0034
+128 relu -> 64 relu -> 10 softmax | batch = 2500 | sgd/mean_squared_error | accuracy = 0.9781 | loss = 0.0034
+128 relu -> 64 relu -> 32 relu -> 10 softmax | batch = 1000 | adam/mean_squared_error | accuracy = 0.9715 | loss = 0.0045
+128 relu -> 64 relu -> 32 relu -> 10 softmax | batch = 2500 | adam/mean_squared_error | accuracy = 0.9759 | loss = 0.0038
+128 relu -> 64 relu -> 32 relu -> 10 softmax | batch = 1000 | adamax/mean_squared_error | accuracy = 0.9762 | loss = 0.0036
+128 relu -> 64 relu -> 32 relu -> 10 softmax | batch = 2500 | adamax/mean_squared_error | accuracy = 0.9770 | loss = 0.0036
+128 relu -> 64 relu -> 32 relu -> 10 softmax | batch = 1000 | sgd/mean_squared_error | accuracy = 0.9770 | loss = 0.0035
+128 relu -> 64 relu -> 32 relu -> 10 softmax | batch = 2500 | sgd/mean_squared_error | accuracy = 0.9768 | loss = 0.0035
